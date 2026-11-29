@@ -688,8 +688,7 @@ inline JsonTokenType NextImpl(JsonTokenizer::State &state) {
   }
 }
 
-template <typename number>
-inline number FloatToNumber(double value) {
+template <typename number> inline number FloatToNumber(double value) {
   if constexpr (std::is_same_v<number, bool>) {
     return static_cast<bool>(value);
   } else if constexpr (std::is_same_v<number, double>) {
@@ -2086,6 +2085,7 @@ void EnumJsonObjectParserImpl::Parse(JsonTokenizer &tokenizer,
         continue;
       }
       variant = it->second.get();
+      variant->OnKindMatch(out);
       if (value_state != nullptr) {
         // In this unlikely case, we need to rewind the tokenizer to parse the
         // value.
@@ -2248,7 +2248,7 @@ void UnrecognizedValues::ParseFrom(JsonTokenizer &tokenizer) {
       // Not supported.
       bytes_.Push(0);
       SkipValue(tokenizer);
-      continue;
+      break;
     }
     default: {
       tokenizer.mutable_state().PushUnexpectedTokenError("value");
